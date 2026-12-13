@@ -89,12 +89,14 @@ export function AdventureCard({ adventure, onLearnMore, onExperience, onWatchRea
         ),
       onShareTrip &&
         h(
-          "button",
+          "a",
           {
+            href: `?adventure=${encodeURIComponent(adventure.id)}&share=1`,
+            target: "_blank",
+            rel: "noopener noreferrer",
             className: "btn-secondary btn-sm share-trip-btn",
             onClick: (e) => {
               e.stopPropagation();
-              onShareTrip(adventure);
             },
             style: { width: "100%", marginTop: "8px", borderColor: "#3A403D" }
           },

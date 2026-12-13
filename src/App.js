@@ -9,7 +9,6 @@ import { SquadBuilder } from "./components/SquadBuilder.js";
 import { VideoGenerator } from "./components/VideoGenerator.js";
 import { RealPovModal } from "./components/RealPovModal.js";
 import { ShareTripModal } from "./components/ShareTripModal.js";
-import { BookingModal } from "./components/BookingModal.js";
 import { Footer } from "./components/Footer.js";
 import { ThreeCursor } from "./components/ThreeCursor.js";
 
@@ -65,10 +64,12 @@ function HowItWorksSection({ onExplore }) {
 
 export function App() {
   const saved = loadSquadState();
-  const sharedParam =
+  const searchParams =
     typeof window !== "undefined"
-      ? new URLSearchParams(window.location.search).get("adventure")
+      ? new URLSearchParams(window.location.search)
       : null;
+  const sharedParam = searchParams ? searchParams.get("adventure") : null;
+  const shouldOpenShare = searchParams ? searchParams.get("share") === "1" : false;
   const sharedAdventure = sharedParam
     ? ADVENTURES.find((a) => a.id === sharedParam)
     : null;
@@ -80,8 +81,9 @@ export function App() {
   const [squadName, setSquadName] = useState(saved?.squadName || "");
   const [members, setMembers] = useState(saved?.members || []);
   const [realPovAdventure, setRealPovAdventure] = useState(null);
-  const [shareAdventure, setShareAdventure] = useState(null);
-  const [bookingAdventure, setBookingAdventure] = useState(null);
+  const [shareAdventure, setShareAdventure] = useState(
+    () => (sharedAdventure && shouldOpenShare ? sharedAdventure : null)
+  );
 
   useEffect(() => {
     saveSquadState({
@@ -94,7 +96,6 @@ export function App() {
   const scrollToTop = () => window.scrollTo({ top: 0 });
 
   const handleNavigate = (nextView) => {
-    setBookingAdventure(null);
     setShareAdventure(null);
     setRealPovAdventure(null);
     setView(nextView);
@@ -157,8 +158,7 @@ export function App() {
         onBack: () => handleNavigate("explore"),
         onCustomizeSquad: () => handleNavigate("squad"),
         onWatchRealPov: setRealPovAdventure,
-        onShareTrip: setShareAdventure,
-        onBookNow: setBookingAdventure
+        onShareTrip: setShareAdventure
       }),
     view === "squad" &&
       h(SquadBuilder, {
@@ -189,13 +189,6 @@ export function App() {
       h(ShareTripModal, {
         adventure: shareAdventure,
         onClose: () => setShareAdventure(null)
-      }),
-    bookingAdventure &&
-      h(BookingModal, {
-        adventure: bookingAdventure,
-        defaultParticipants: members.length || 2,
-        squadName,
-        onClose: () => setBookingAdventure(null)
       }),
     h(Footer)
   );

@@ -2,8 +2,23 @@ import { h, useState } from "../utils/h.js";
 import { SafetyDashboard } from "./SafetyDashboard.js";
 import { ThrillStatistics } from "./ThrillStatistics.js";
 
-export function AdventureDetails({ adventure, onBack, onCustomizeSquad, onWatchRealPov, onShareTrip, onBookNow }) {
+const BUCKETLISTT_FALLBACK_URL = "https://www.bucketlistt.com/";
+
+const BUCKETLISTT_CATEGORY_URLS = {
+  rafting: "https://www.bucketlistt.com/river-rafting",
+  bungee: "https://www.bucketlistt.com/bungee-jumping-in-rishikesh",
+  paragliding: "https://www.bucketlistt.com/paragliding",
+  ziplining: "https://www.bucketlistt.com/zipline",
+  balloon: "https://www.bucketlistt.com/hot-air-balloon"
+};
+
+export function getBucketlisttCategoryUrl(adventure) {
+  return BUCKETLISTT_CATEGORY_URLS[adventure?.id] || BUCKETLISTT_FALLBACK_URL;
+}
+
+export function AdventureDetails({ adventure, onBack, onCustomizeSquad, onWatchRealPov, onShareTrip }) {
   const [tab, setTab] = useState("overview");
+  const bookingUrl = getBucketlisttCategoryUrl(adventure);
 
   const tabs = [
     { id: "overview", label: "A. Adventure Overview" },
@@ -48,8 +63,13 @@ export function AdventureDetails({ adventure, onBack, onCustomizeSquad, onWatchR
             ),
           onShareTrip &&
             h(
-              "button",
-              { className: "btn-secondary share-trip-btn", onClick: () => onShareTrip(adventure) },
+              "a",
+              {
+                href: `?adventure=${encodeURIComponent(adventure.id)}&share=1`,
+                target: "_blank",
+                rel: "noopener noreferrer",
+                className: "btn-secondary share-trip-btn"
+              },
               "↗ Share Trip"
             ),
           h(
@@ -57,15 +77,18 @@ export function AdventureDetails({ adventure, onBack, onCustomizeSquad, onWatchR
             { className: "btn-secondary", onClick: onCustomizeSquad },
             "Personalize Your Squad →"
           ),
-          onBookNow &&
-            h(
-              "button",
-              {
-                className: "btn-primary btn-book-now",
-                onClick: () => onBookNow(adventure)
-              },
-              "Book Now →"
-            )
+          h(
+            "button",
+            {
+              type: "button",
+              className: "btn-primary btn-book-now",
+              "data-booking-url": bookingUrl,
+              onClick: () => {
+                window.location.href = bookingUrl;
+              }
+            },
+            "Book Now →"
+          )
         )
       ),
       h(
