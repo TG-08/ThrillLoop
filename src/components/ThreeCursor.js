@@ -186,7 +186,18 @@ export function ThreeCursor() {
     const hideCursor = () => {
       visible = false;
       mode = "default";
-      canvas.dataset.mode = "hidden";
+      const syncCursorPalette = () => {
+      const isLight = document.documentElement.dataset.theme === "light";
+      dotMat.color.setHex(isLight ? 0x1b4332 : 0xe8e5df);
+      outerRingMat.color.setHex(isLight ? 0x143526 : 0x86af99);
+      clickRingMat.color.setHex(isLight ? 0x1b4332 : 0x86af99);
+      exploreBgMat.color.setHex(isLight ? 0x1b4332 : 0x153d2d);
+    };
+    syncCursorPalette();
+
+    const onThemeChange = () => syncCursorPalette();
+
+    canvas.dataset.mode = "hidden";
       dotAlpha = 0;
       ringAlpha = 0;
       clickRingAlpha = 0;
@@ -351,6 +362,17 @@ export function ThreeCursor() {
       if (isTouchOnly) hideCursor();
     };
 
+    const syncCursorPalette = () => {
+      const isLight = document.documentElement.dataset.theme === "light";
+      dotMat.color.setHex(isLight ? 0x1b4332 : 0xe8e5df);
+      outerRingMat.color.setHex(isLight ? 0x143526 : 0x86af99);
+      clickRingMat.color.setHex(isLight ? 0x1b4332 : 0x86af99);
+      exploreBgMat.color.setHex(isLight ? 0x1b4332 : 0x153d2d);
+    };
+    syncCursorPalette();
+
+    const onThemeChange = () => syncCursorPalette();
+
     canvas.dataset.mode = "hidden";
 
     window.addEventListener("pointermove", onPointerMove, { passive: true });
@@ -361,6 +383,7 @@ export function ThreeCursor() {
     document.addEventListener("mouseleave", onMouseLeave, { passive: true });
     document.addEventListener("visibilitychange", onVisibilityChange, { passive: true });
     window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("thrillloop:theme", onThemeChange);
 
     if (reducedMql?.addEventListener) reducedMql.addEventListener("change", onReducedChange);
     else if (reducedMql?.addListener) reducedMql.addListener(onReducedChange);
@@ -380,6 +403,7 @@ export function ThreeCursor() {
       document.removeEventListener("mouseleave", onMouseLeave);
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("thrillloop:theme", onThemeChange);
 
       if (reducedMql?.removeEventListener) reducedMql.removeEventListener("change", onReducedChange);
       else if (reducedMql?.removeListener) reducedMql.removeListener(onReducedChange);

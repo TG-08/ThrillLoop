@@ -5,6 +5,8 @@ export function RealPovModal({ adventure, onClose }) {
   const videoRef = useRef(null);
 
   useEffect(() => {
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     const el = containerRef.current;
     if (el && el.requestFullscreen) {
       el.requestFullscreen().catch(() => {});
@@ -16,6 +18,7 @@ export function RealPovModal({ adventure, onClose }) {
     window.addEventListener("keydown", onKeyDown);
 
     return () => {
+      document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
       if (document.fullscreenElement) {
         document.exitFullscreen().catch(() => {});
@@ -54,25 +57,17 @@ export function RealPovModal({ adventure, onClose }) {
     h(
       "div",
       {
-        style: {
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-          padding: "14px 22px",
-          background: "#202524",
-          borderBottom: "1px solid #3A403D",
-          color: "#E8E5DF"
-        }
+        className: "pov-modal-header"
       },
       h(
         "div",
-        null,
-        h("span", { className: "pill-thrill", style: { marginRight: "12px" } }, "REAL-LIFE POV"),
-        h("strong", { style: { fontSize: "1.08rem" } }, adventure.name)
+        { style: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: "10px" } },
+        h("span", { className: "pill-thrill" }, "REAL-LIFE POV"),
+        h("strong", { style: { fontSize: "1.05rem" } }, adventure.name)
       ),
       h(
         "div",
-        { style: { display: "flex", gap: "10px" } },
+        { style: { display: "flex", gap: "8px", flexWrap: "wrap" } },
         h("button", { className: "ctrl-btn", onClick: handleFullscreen }, "⛶ Fullscreen"),
         h("button", { className: "ctrl-btn primary", onClick: onClose }, "✕ Close")
       )

@@ -3,39 +3,79 @@ import { renderAdventureFrame } from "../utils/povRenderer.js";
 
 export function HeroSection({ onExplore, onHowItWorks }) {
   const canvasRef = useRef(null);
+  const videoRef = useRef(null);
   const heroRef = useRef(null);
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    const video = videoRef.current;
+    if (!canvas) return undefined;
     const ctx = canvas.getContext("2d");
     let rafId = null;
     const start = performance.now();
-    const reduced =
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mql =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+    let reduced = Boolean(mql?.matches);
 
     const resize = () => {
       canvas.width = canvas.offsetWidth || 1280;
       canvas.height = canvas.offsetHeight || 720;
+      renderAdventureFrame(ctx, canvas.width, canvas.height, "hero", 0, { isPreview: true });
     };
     resize();
     window.addEventListener("resize", resize);
 
+    const syncVideoPlayback = () => {
+      if (!video) return;
+      if (reduced || document.hidden) {
+        video.pause();
+      } else {
+        video.play().catch(() => {});
+      }
+    };
+    syncVideoPlayback();
+
     const loop = (now) => {
-      if (!document.hidden) {
+      // Only animate fallback canvas when background video is not actively providing frames
+      const videoReady = video && video.readyState >= 2 && !video.paused;
+      if (!document.hidden && !reduced && !videoReady) {
         const t = (now - start) / 1000;
         renderAdventureFrame(ctx, canvas.width, canvas.height, "hero", t, { isPreview: true });
       }
       if (!reduced) {
         rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = null;
       }
     };
-    rafId = requestAnimationFrame(loop);
+
+    if (!reduced) {
+      rafId = requestAnimationFrame(loop);
+    }
+
+    const onReducedChange = (e) => {
+      reduced = Boolean(e.matches);
+      syncVideoPlayback();
+      if (reduced && rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      } else if (!reduced && !rafId) {
+        rafId = requestAnimationFrame(loop);
+      }
+    };
+
+    document.addEventListener("visibilitychange", syncVideoPlayback);
+    if (mql?.addEventListener) mql.addEventListener("change", onReducedChange);
+    else if (mql?.addListener) mql.addListener(onReducedChange);
 
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
       window.removeEventListener("resize", resize);
+      document.removeEventListener("visibilitychange", syncVideoPlayback);
+      if (mql?.removeEventListener) mql.removeEventListener("change", onReducedChange);
+      else if (mql?.removeListener) mql.removeListener(onReducedChange);
     };
   }, []);
 
@@ -44,11 +84,13 @@ export function HeroSection({ onExplore, onHowItWorks }) {
     { className: "hero-section", ref: heroRef },
     h("canvas", { ref: canvasRef, className: "hero-bg-canvas" }),
     h("video", {
+      ref: videoRef,
       src: "./assets/videos/paragliding.mp4",
       autoPlay: true,
       loop: true,
       muted: true,
       playsInline: true,
+      preload: "metadata",
       className: "hero-bg-canvas",
       style: { objectFit: "cover" }
     }),

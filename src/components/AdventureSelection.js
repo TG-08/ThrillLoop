@@ -20,7 +20,7 @@ export function AdventureSelection({ onLearnMore, onExperience, onWatchRealPov, 
         ),
         h(
           "p",
-          { style: { color: "#AAA79F", maxWidth: "420px", fontSize: "0.94rem" } },
+          { style: { color: "var(--text-secondary)", maxWidth: "420px", fontSize: "0.94rem" } },
           "Select an adventure to inspect its safety gear, thrill ratings, and launch your personalized squad movie."
         )
       ),

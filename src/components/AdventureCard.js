@@ -4,9 +4,35 @@ import { registerThreeCard } from "../utils/threeCardEngine.js";
 export function AdventureCard({ adventure, onLearnMore, onExperience, onWatchRealPov, onShareTrip }) {
   const cardRef = useRef(null);
   const mediaRef = useRef(null);
+  const videoRef = useRef(null);
 
   useEffect(() => {
     return registerThreeCard(cardRef.current, mediaRef.current);
+  }, []);
+
+  useEffect(() => {
+    const vid = videoRef.current;
+    if (!vid) return undefined;
+    const mql =
+      typeof window.matchMedia === "function"
+        ? window.matchMedia("(prefers-reduced-motion: reduce)")
+        : null;
+    const sync = () => {
+      if (mql?.matches || document.hidden) {
+        vid.pause();
+      } else {
+        vid.play().catch(() => {});
+      }
+    };
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    if (mql?.addEventListener) mql.addEventListener("change", sync);
+    else if (mql?.addListener) mql.addListener(sync);
+    return () => {
+      document.removeEventListener("visibilitychange", sync);
+      if (mql?.removeEventListener) mql.removeEventListener("change", sync);
+      else if (mql?.removeListener) mql.removeListener(sync);
+    };
   }, []);
 
   return h(
@@ -23,11 +49,13 @@ export function AdventureCard({ adventure, onLearnMore, onExperience, onWatchRea
         "div",
         { ref: mediaRef, className: "card-preview-media" },
         h("video", {
+          ref: videoRef,
           src: adventure.videoSrc,
           autoPlay: true,
           loop: true,
           muted: true,
           playsInline: true,
+          preload: "metadata",
           onTimeUpdate: (e) => {
             if (adventure.clipMaxSeconds && e.currentTarget.currentTime >= adventure.clipMaxSeconds) {
               e.currentTarget.currentTime = 0;
@@ -83,7 +111,7 @@ export function AdventureCard({ adventure, onLearnMore, onExperience, onWatchRea
               e.stopPropagation();
               onWatchRealPov(adventure);
             },
-            style: { width: "100%", marginTop: "8px", borderColor: "#3A403D" }
+            style: { width: "100%", marginTop: "8px", borderColor: "var(--border-color)" }
           },
           "🎥 Watch Real-Life POV (Fullscreen)"
         ),
@@ -98,7 +126,7 @@ export function AdventureCard({ adventure, onLearnMore, onExperience, onWatchRea
             onClick: (e) => {
               e.stopPropagation();
             },
-            style: { width: "100%", marginTop: "8px", borderColor: "#3A403D" }
+            style: { width: "100%", marginTop: "8px", borderColor: "var(--border-color)" }
           },
           "↗ Share Trip"
         )

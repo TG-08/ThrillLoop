@@ -19,7 +19,7 @@ export function Footer() {
       h(
         "div",
         null,
-        h("strong", { style: { color: "#E8E5DF", letterSpacing: "0.08em" } }, "THRILLLOOP"),
+        h("strong", { style: { color: "var(--text-primary)", letterSpacing: "0.08em" } }, "THRILLLOOP"),
         " — Choose the Thrill. Live the Loop. · Your Squad. Your Adventure. Your Story."
       ),
       h(

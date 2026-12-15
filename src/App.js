@@ -26,9 +26,9 @@ function HowItWorksSection({ onExplore }) {
       className: "section",
       id: "how-it-works",
       style: {
-        background: "#202524",
-        borderTop: "1px solid #3A403D",
-        borderBottom: "1px solid #3A403D"
+        background: "var(--bg-secondary)",
+        borderTop: "1px solid var(--border-color)",
+        borderBottom: "1px solid var(--border-color)"
       }
     },
     h(
@@ -53,13 +53,25 @@ function HowItWorksSection({ onExplore }) {
             "div",
             { className: "glass-card step-card", key: s.num },
             h("div", { className: "step-num" }, s.num),
-            h("h3", { style: { fontSize: "1.2rem", marginBottom: "8px", color: "#E8E5DF" } }, s.title),
-            h("p", { style: { color: "#AAA79F", fontSize: "0.92rem" } }, s.desc)
+            h("h3", { style: { fontSize: "1.2rem", marginBottom: "8px", color: "var(--text-primary)" } }, s.title),
+            h("p", { style: { color: "var(--text-secondary)", fontSize: "0.92rem" } }, s.desc)
           )
         )
       )
     )
   );
+}
+
+const THEME_STORAGE_KEY = "thrillloop_theme_v1";
+
+function loadInitialTheme() {
+  try {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {
+    // ignore storage errors
+  }
+  return "dark";
 }
 
 export function App() {
@@ -74,6 +86,7 @@ export function App() {
     ? ADVENTURES.find((a) => a.id === sharedParam)
     : null;
 
+  const [theme, setTheme] = useState(loadInitialTheme);
   const [view, setView] = useState(() => (sharedAdventure ? "details" : "landing"));
   const [selectedAdventure, setSelectedAdventure] = useState(
     () => sharedAdventure || ADVENTURES.find((a) => a.id === saved?.adventureId) || ADVENTURES[0]
@@ -84,6 +97,16 @@ export function App() {
   const [shareAdventure, setShareAdventure] = useState(
     () => (sharedAdventure && shouldOpenShare ? sharedAdventure : null)
   );
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    try {
+      localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // ignore storage errors
+    }
+    window.dispatchEvent(new CustomEvent("thrillloop:theme", { detail: { theme } }));
+  }, [theme]);
 
   useEffect(() => {
     saveSquadState({
@@ -125,7 +148,9 @@ export function App() {
       currentView: view,
       onNavigate: handleNavigate,
       selectedAdventure,
-      squadName
+      squadName,
+      theme,
+      onToggleTheme: () => setTheme((prev) => (prev === "dark" ? "light" : "dark"))
     }),
     view === "landing" &&
       h(

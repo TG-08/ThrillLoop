@@ -60,8 +60,8 @@ export function VideoGenerator({
               style: { padding: "80px 24px", textAlign: "center" }
             },
             h("div", { className: "pill-thrill", style: { display: "inline-block", marginBottom: "16px" } }, "SYNCHRONIZING MASTER CLOCK"),
-            h("h2", { style: { fontSize: "1.8rem", marginBottom: "10px", color: "#E8E5DF" } }, `Composing ${squadName}'s ${adventure.name} Movie...`),
-            h("p", { style: { color: "#AAA79F" } }, `Integrating ${members.length} squad member${members.length === 1 ? "" : "s"}, 6-scene timeline, interactive hotspots, and local audio.`)
+            h("h2", { style: { fontSize: "1.8rem", marginBottom: "10px", color: "var(--text-primary)" } }, `Composing ${squadName}'s ${adventure.name} Movie...`),
+            h("p", { style: { color: "var(--text-secondary)" } }, `Integrating ${members.length} squad member${members.length === 1 ? "" : "s"}, 6-scene timeline, interactive hotspots, and local audio.`)
           )
         : h(CinematicPlayer, { adventure, squadName, members, onWatchRealPov }),
       h(
